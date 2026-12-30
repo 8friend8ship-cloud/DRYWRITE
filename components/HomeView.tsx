@@ -1,3 +1,4 @@
+import {current,listen} from '../taedi-ui.mjs';
 
 import React from 'react';
 import type { ContentListResult, RenderedArticle } from '../types';
@@ -12,11 +13,11 @@ interface HomeViewProps {
     integrationStatus: ContentListResult['integrationStatus'];
 }
 
-const Header: React.FC<{ onMenuClick: () => void }> = ({ onMenuClick }) => (
+const Header: React.FC<{ onMenuClick: () => void; en: boolean }> = ({ onMenuClick, en }) => (
     <header className="p-4 bg-black flex justify-between items-center">
         <h1 className="text-white text-2xl font-bold tracking-tighter font-serif">DryWriter</h1>
          <div className="flex items-center space-x-4">
-            <button onClick={onMenuClick} aria-label="전체 글 메뉴 열기" className="rounded p-2 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-white">
+            <button onClick={onMenuClick} aria-label={en ? 'Open articles menu' : '전체 글 메뉴 열기'} className="rounded p-2 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-white">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -38,11 +39,12 @@ const ArticleCard: React.FC<{ article: RenderedArticle; onSelect: () => void; }>
 );
 
 export const HomeView: React.FC<HomeViewProps> = ({ articles, onSelectArticle, searchQuery, setSearchQuery, onMenuClick, dataSource, integrationStatus }) => {
+    const en = React.useSyncExternalStore(listen,current,current) === 'en';
     return (
         <div className="bg-black min-h-screen">
-            <Header onMenuClick={onMenuClick}/>
+            <Header en={en} onMenuClick={onMenuClick}/>
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-zinc-400" aria-label="데이터 연결 상태">
+                <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-zinc-400" aria-label={en ? 'Data connection status' : '데이터 연결 상태'}>
                     <span className="rounded-full border border-zinc-700 px-3 py-1">Data: {dataSource.toUpperCase()}</span>
                     {integrationStatus === 'WAITING_BACKEND_CONTRACT' && (
                         <span className="rounded-full border border-amber-700/70 bg-amber-950/30 px-3 py-1 text-amber-300">Preview fallback · backend contract pending</span>
@@ -51,7 +53,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ articles, onSelectArticle, s
                 <div className="relative mb-8">
                     <input 
                         type="text"
-                        placeholder="검색어를 입력하세요."
+                        placeholder={en ? 'Search articles' : '검색어를 입력하세요.'}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full p-4 pl-12 bg-zinc-900 text-white border border-zinc-700 rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-500"
@@ -68,7 +70,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ articles, onSelectArticle, s
                         <ArticleCard key={article.id} article={article} onSelect={() => onSelectArticle(article.id)} />
                     ))}
                 </div>
-                {articles.length === 0 && <p className="py-16 text-center text-zinc-400">검색 결과가 없습니다.</p>}
+                {articles.length === 0 && <p className="py-16 text-center text-zinc-400">{en ? 'No results found.' : '검색 결과가 없습니다.'}</p>}
             </main>
              <style>{`
                 @keyframes fade-in {
